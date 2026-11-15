@@ -1,0 +1,87 @@
+{
+  "run_utc": "2026-11-15T11:33:47.487804+00:00",
+  "model": "qwen2.5-coder:7b",
+  "dataset": "Two original fictional one-page PDF fixtures; five smoke cases, not a general accuracy benchmark.",
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "question": "What is the Saffron API request limit?",
+      "expected_term": "240",
+      "expected_source": "sample_api.pdf",
+      "passed": true,
+      "seconds": 58.242,
+      "answer": "240 requests per minute",
+      "sources": [
+        {
+          "id": "S1",
+          "document": "sample_api.pdf",
+          "page": 1,
+          "quote": "The Saffron API allows 240 requests per minute for each workspace."
+        }
+      ],
+      "abstained": false
+    },
+    {
+      "question": "How should I retry requests that exceed it?",
+      "expected_term": "exponential",
+      "expected_source": "sample_api.pdf",
+      "passed": true,
+      "seconds": 30.417,
+      "answer": "Retry HTTP 429 responses with exponential backoff.",
+      "sources": [
+        {
+          "id": "S1",
+          "document": "sample_api.pdf",
+          "page": 1,
+          "quote": "Retry behavior Clients should retry HTTP 429 responses with exponential backoff."
+        }
+      ],
+      "abstained": false
+    },
+    {
+      "question": "How long are Saffron backups retained?",
+      "expected_term": "14",
+      "expected_source": "sample_operations.pdf",
+      "passed": true,
+      "seconds": 36.167,
+      "answer": "14 days",
+      "sources": [
+        {
+          "id": "S1",
+          "document": "sample_operations.pdf",
+          "page": 1,
+          "quote": "Saffron backups are retained for 14 days."
+        }
+      ],
+      "abstained": false
+    },
+    {
+      "question": "How often are those restore drills performed?",
+      "expected_term": "month",
+      "expected_source": "sample_operations.pdf",
+      "passed": true,
+      "seconds": 28.389,
+      "answer": "every month",
+      "sources": [
+        {
+          "id": "S1",
+          "document": "sample_operations.pdf",
+          "page": 1,
+          "quote": "The operations team runs restore drills every month."
+        }
+      ],
+      "abstained": false
+    },
+    {
+      "question": "What is the price of a premium subscription?",
+      "expected_term": null,
+      "expected_source": null,
+      "passed": true,
+      "seconds": 21.923,
+      "answer": "I could not find a supported answer in the uploaded documents.",
+      "sources": [],
+      "abstained": true
+    }
+  ]
+}
