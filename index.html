@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Search your PDFs in this tab or connect Document Groundwork to ask questions about documents, images and video.">
+<meta name="referrer" content="no-referrer">
+<title>Groundwork · Document workspace</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./mark.svg">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="./mark.svg" width="34" height="34" alt="">Groundwork</a>
+  <nav aria-label="Main"><a class="active" href="./">Workspace</a><button id="results">Evaluation</button></nav>
+  <a class="repo" href="https://github.com/vinsymoyya/document-groundwork-rag" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+<aside>
+  <div class="row"><h2>Sources <span id="count">0</span></h2><button class="quiet" id="clear">Clear all</button></div>
+  <button id="add" class="drop">
+    <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
+    <strong>Add files</strong><small id="formats">Drop PDFs or text files here</small>
+  </button>
+  <input id="files" type="file" multiple hidden accept=".pdf,.txt,.md">
+  <p class="small" id="capacity">Up to 5 files · 10 MiB each</p>
+  <div class="row section"><h3 id="list-title">Sample files</h3><button id="samples" class="quiet" hidden>Load samples</button></div>
+  <ul id="list" aria-labelledby="list-title"></ul>
+  <p id="notice" role="status"></p>
+  <div id="privacy"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span id="policy">Files stay in this tab.</span></div>
+</aside>
+<section class="work">
+  <div class="row toolbar">
+    <button id="mode"><i></i><span>Browser search</span><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button id="reset" class="quiet" hidden>New search</button>
+  </div>
+  <div class="stage">
+    <div id="hero">
+      <img src="./papers.svg" width="232" height="146" alt="">
+      <h1>Ask your sources.</h1>
+      <p id="intro">Find the passages behind an answer, right down to the page.</p>
+    </div>
+    <div id="log" role="log" aria-label="Results" tabindex="0" hidden></div>
+    <form id="ask">
+      <label class="sr" for="question">Question about your sources</label>
+      <textarea id="question" rows="2" maxlength="2000" placeholder="What would you like to know?" required></textarea>
+      <div class="row">
+        <button class="attach" type="button" id="attach" aria-label="Add files" title="Add files"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+        <span id="scope"></span>
+        <button id="send" aria-label="Search sources" title="Search sources"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+      </div>
+    </form>
+    <div id="ideas">
+      <h3>Try a question</h3>
+      <button>What is the Saffron API request limit?</button>
+      <button>How long are backups retained?</button>
+      <button>What happens after a failed restore drill?</button>
+    </div>
+    <p class="small" id="explain">Search returns matching text. <button class="link" id="connect">Connect a model</button> for generated answers, images and video.</p>
+  </div>
+</section>
+</main>
+<dialog id="settings">
+  <button class="close" aria-label="Close">×</button><h2>Choose a search mode</h2>
+  <p>Browser search finds passages in PDFs and text files without uploading them.</p>
+  <button id="local" class="secondary">Use browser search</button>
+  <hr>
+  <h3>Groundwork API</h3>
+  <p>For generated answers, photos and MP4 clips, connect a trusted Groundwork server. When you ask, it receives all selected files and your question and may forward them to its models.</p>
+  <form id="configure">
+    <label>Server URL<input type="url" id="endpoint" placeholder="https://groundwork.example.org" required></label>
+    <label>Server access token, if required<input type="password" id="secret" autocomplete="off"></label>
+    <p class="small">Use a short-lived server token only. Never enter a model provider key. <a href="./connection.html" target="_blank" rel="noopener">Setup guide ↗</a></p>
+    <p id="config-error" role="alert"></p>
+    <button class="primary">Use Groundwork API</button>
+  </form>
+</dialog>
+<dialog id="evaluation">
+  <button class="close" aria-label="Close">×</button><h2>Evaluation results</h2>
+  <p>A local model run on 14 fictional cases with PDFs, an image and a video. These scores cover the Python pipelines, separate from browser search.</p>
+  <dl><dt>Baseline A</dt><dd>9 / 14</dd><dt>Strict citations B</dt><dd>2 / 14</dd><dt>Citation repair C · exploratory</dt><dd>6 / 14</dd></dl>
+  <h3>Human agreement</h3>
+  <p>The grounding judge agreed with 12 of 20 held-out RAGTruth labels and missed 8 unsupported answers. Human review is still required.</p>
+  <a class="primary" href="https://github.com/vinsymoyya/document-groundwork-rag/blob/b0acc4dfda7103a695462649a0e4847bd3a42f7d/ASSURANCE.md" target="_blank" rel="noopener">Read the evaluation report ↗</a>
+</dialog>
+<dialog id="preview"><button class="close" aria-label="Close">×</button><h2 id="filename"></h2><div id="viewer"></div></dialog>
+</body></html>

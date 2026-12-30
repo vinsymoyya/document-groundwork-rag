@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect a model · Groundwork</title><link rel="stylesheet" href="./style.css"><link rel="icon" href="./mark.svg"></head>
+<body>
+<header><a class="brand" href="./"><img src="./mark.svg" width="34" height="34" alt="">Groundwork</a><a class="repo" href="./">Workspace ↗</a></header>
+<main class="guide">
+<h1>Connect a model.</h1>
+<p>Browser search works without a server. The optional model mode talks to a Document Groundwork FastAPI server that you operate. The server handles model credentials, file parsing and vision inference.</p>
+<h2>1. Start your server</h2>
+<p>Follow the <a href="https://github.com/vinsymoyya/document-groundwork-rag#run-the-reference-service">repository setup</a> and use the local interface directly at <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a> for private use. This avoids any cross-origin configuration. Leave the service bound to loopback.</p>
+<h2>2. Allow this site if you want to use it as your client</h2>
+<p>Only do this if you trust all content on the vinsymoyya.github.io origin. For a temporary local test, set a unique <code>GROUNDWORK_TOKEN</code> in the server environment. Put the following in <code>pages_api.py</code> alongside <code>app.py</code>.</p>
+<pre>import os
+from fastapi.middleware.cors import CORSMiddleware
+from app import app
+
+if not os.getenv("GROUNDWORK_TOKEN"):
+    raise RuntimeError("Set a temporary access token first")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://vinsymoyya.github.io"],
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)</pre>
+<pre>python -m uvicorn pages_api:app --host 127.0.0.1 --port 8765 --no-access-log</pre>
+<h2>3. Choose Groundwork API</h2>
+<p>Open the mode selector at the top of the workspace. Enter your Groundwork server base URL and temporary token. A browser may ask for permission to contact your local network or block the connection. Use the local interface if blocked. Never disable browser protections.</p>
+<p>Asking a question sends all selected files to the configured server. Image and video support needs a configured vision model. Check its retention policy. A clear action requests deletion of the active server session. The service retains content-free metrics and any submitted ratings. Returning to browser search removes the token from the active connection.</p>
+<p>The reference server is designed for trusted inputs. Public use needs additional controls. See the <a href="https://github.com/vinsymoyya/document-groundwork-rag/blob/main/ASSURANCE.md">evaluation and deployment notes</a>.</p>
+<a class="primary" href="./">Return to workspace</a>
+</main></body></html>
