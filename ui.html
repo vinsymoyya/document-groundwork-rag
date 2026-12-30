@@ -1,16 +1,92 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document Groundwork</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#172c3a;background:#f3f6f6}*{box-sizing:border-box}body{margin:0}main{max-width:1040px;margin:50px auto;padding:0 22px}.eyebrow{font-size:12px;font-weight:750;letter-spacing:2px;color:#2f746a}h1{font-size:42px;letter-spacing:-1.5px;margin:10px 0}header p{max-width:660px;line-height:1.65;color:#526772}.layout{display:grid;grid-template-columns:310px 1fr;gap:22px;margin-top:30px}section{background:white;border:1px solid #dce5e4;border-radius:14px;padding:23px}h2{font-size:18px;margin:0 0 16px}label{display:block;font-size:14px;font-weight:600;margin:16px 0 8px}input,textarea{width:100%;font:inherit;border:1px solid #baccca;border-radius:7px;padding:11px;background:#fcfefe}input[type=file]{font-size:12px;padding:12px 7px}button{border:0;border-radius:7px;padding:11px 18px;background:#166758;color:white;font:inherit;font-weight:650;cursor:pointer;margin-top:14px}button.secondary{background:#edf2f1;color:#395a53}button:disabled{opacity:.45;cursor:wait}.small{font-size:12px;line-height:1.65;color:#667a81}#status{min-height:50px;color:#2e665f}#conversation{min-height:200px;max-height:550px;overflow:auto}.message{padding:15px 0;border-bottom:1px solid #e9eeee;line-height:1.6;white-space:pre-wrap}.message strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#667a81;margin-bottom:6px}.source{font-size:12px;border-left:3px solid #80b9aa;background:#f2f7f5;padding:10px;margin-top:10px;white-space:normal}.error{color:#a02727!important}footer{margin:24px 0;font-size:12px;color:#667a81}@media(max-width:720px){.layout{grid-template-columns:1fr}main{margin-top:25px}h1{font-size:33px}}
-</style></head><body><main><header><div class="eyebrow">LOCAL DOCUMENT ASSISTANT</div><h1>Answers with a paper trail.</h1><p>Upload multiple PDFs, ask a question, and inspect the page and quotation behind the answer. Follow-up questions keep the conversation context.</p></header>
-<div class="layout"><section><h2>1. Add your documents</h2><label for="pdfs">PDF files</label><input id="pdfs" type="file" accept="application/pdf" multiple><p class="small">Up to five PDFs, 10 MB each. Text-based documents only; scanned pages need OCR first.</p><button id="upload">Build document index</button><p id="status" class="small" aria-live="polite">Start by choosing your PDF files.</p><button id="clear" class="secondary">Clear session</button><p class="small">Files are processed in memory. Sessions expire after 30 minutes of inactivity. Local Ollama generates answers; no paid API key is needed.</p></section>
-<section><h2>2. Ask and follow up</h2><div id="conversation" aria-live="polite"><p class="small">Your conversation and source references will appear here.</p></div><form id="ask"><label for="question">Your question</label><textarea id="question" rows="3" maxlength="2000" placeholder="What is the API request limit?"></textarea><button id="send" disabled>Ask documents</button></form></section></div><footer>Demonstration project. Quotes are checked against extracted pages; an accepted citation does not guarantee every generated claim is correct.</footer></main>
+:root{font-family:system-ui,sans-serif;color:#172c3a;background:#f3f6f6}*{box-sizing:border-box}body{margin:0}main{max-width:1040px;margin:50px auto;padding:0 22px}.eyebrow{font-size:12px;font-weight:750;letter-spacing:2px;color:#2f746a}h1{font-size:42px;letter-spacing:-1.5px;margin:10px 0}header p{max-width:660px;line-height:1.65;color:#526772}.layout{display:grid;grid-template-columns:310px 1fr;gap:22px;margin-top:30px}section{background:white;border:1px solid #dce5e4;border-radius:14px;padding:23px}h2{font-size:18px;margin:0 0 16px}label{display:block;font-size:14px;font-weight:600;margin:16px 0 8px}input,textarea{width:100%;font:inherit;border:1px solid #baccca;border-radius:7px;padding:11px;background:#fcfefe}input[type=file]{font-size:12px;padding:12px 7px}button{border:0;border-radius:7px;padding:11px 18px;background:#166758;color:white;font:inherit;font-weight:650;cursor:pointer;margin-top:14px}button.secondary{background:#edf2f1;color:#395a53}button:disabled{opacity:.45;cursor:wait}.small{font-size:12px;line-height:1.65;color:#667a81}#status{min-height:50px;color:#2e665f}#conversation{min-height:200px;max-height:550px;overflow:auto}.message{padding:15px 0;border-bottom:1px solid #e9eeee;line-height:1.6;white-space:pre-wrap}.message strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#667a81;margin-bottom:6px}.source{font-size:12px;border-left:3px solid #80b9aa;background:#f2f7f5;padding:10px;margin-top:10px;white-space:normal}.error{color:#a02727!important}.message button{margin:8px 5px 0 0;padding:5px 9px}.message{overflow-wrap:anywhere}footer{margin:24px 0;font-size:12px;color:#667a81}@media(max-width:720px){.layout{grid-template-columns:1fr}main{margin-top:25px}h1{font-size:33px}}
+</style></head><body><main><header><div class="eyebrow">DOCUMENT GROUNDWORK</div><h1>Answers with a paper trail.</h1><p>Search PDFs, images and short videos together. Trace answers to a page, a still image or a sampled frame. Follow-up questions keep the conversation context.</p></header>
+<div class="layout"><section><h2>1. Add sources</h2><label for="pdfs">PDF, image or video</label><input id="pdfs" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.mp4" multiple><p class="small">Up to five files, 10 MiB each. Text PDFs, JPEG, PNG, WebP or MP4 up to 30 seconds. Images and video require a vision model. Audio is skipped.</p><label for="token">Access token (if required)</label><input id="token" type="password" autocomplete="off"><p class="small">Only use a trusted server. The configured models receive your data.</p><button id="upload">Index sources</button><p id="status" class="small" aria-live="polite">Start by choosing files.</p><button id="clear" class="secondary">Clear session</button><p class="small">Sessions expire after 30 idle minutes. Ratings and performance data persist without file or chat contents.</p></section>
+<section><h2>2. Ask and follow up</h2><div id="conversation" aria-live="polite"><p class="small">Your conversation and source references will appear here.</p></div><form id="ask"><label for="question">Your question</label><textarea id="question" rows="3" maxlength="2000" placeholder="What is the API request limit?"></textarea><button id="send" disabled>Ask sources</button></form></section></div><footer>Check the original evidence. Image and video descriptions are generated and can miss details or events.</footer></main>
 <script>
 let session=null;const $=id=>document.getElementById(id),log=$('conversation');
 function status(text,error=false){$('status').textContent=text;$('status').className='small'+(error?' error':'')}
-function message(role,text,sources=[]){const box=document.createElement('div');box.className='message';const label=document.createElement('strong');label.textContent=role;box.append(label,document.createTextNode(text));for(const source of sources){const quote=document.createElement('div');quote.className='source';quote.textContent=`[${source.id}] ${source.document}, page ${source.page}: “${source.quote}”`;box.append(quote)}log.append(box);log.scrollTop=log.scrollHeight}
-async function request(url,options){const response=await fetch(url,options),body=await response.json();if(!response.ok)throw Error(typeof body.detail==='string'?body.detail:'Please check the submitted fields.');return body}
-$('upload').onclick=async()=>{const files=$('pdfs').files;if(!files.length)return status('Choose at least one PDF.',true);$('upload').disabled=true;status('Reading PDFs and building the index...');try{const data=new FormData();for(const file of files)data.append('files',file);const result=await request('/api/documents',{method:'POST',body:data});if(session)await fetch('/api/sessions/'+session,{method:'DELETE'});session=result.session_id;log.replaceChildren();$('send').disabled=false;status(`${files.length} document(s) ready. ${result.chunks} page-aware text chunk(s).`)}catch(error){status(error.message,true)}finally{$('upload').disabled=false}};
-$('ask').onsubmit=async event=>{event.preventDefault();const question=$('question').value.trim();if(!question||!session)return;$('send').disabled=true;message('You',question);$('question').value='';try{const answer=await request('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:session,question})});message(answer.abstained?'No supported answer':'Document answer',answer.answer,answer.sources)}catch(error){message('Request error',error.message)}finally{$('send').disabled=!session}};
-$('clear').onclick=async()=>{if(session)await fetch('/api/sessions/'+session,{method:'DELETE'});session=null;log.replaceChildren();$('send').disabled=true;$('pdfs').value='';status('Session cleared. Upload PDFs to start again.')};
+function message(role,text,sources=[],turn=null){const box=document.createElement('div');box.className='message';const label=document.createElement('strong');label.textContent=role;box.append(label,document.createTextNode(text));for(const source of sources){const quote=document.createElement('div');quote.className='source';const location=source.kind==='pdf'?'page '+source.page:source.kind==='image'?'image · model observation':(source.timestamp_ms/1000).toFixed(2)+' s · model observation';
+quote.textContent=`[${source.id}] ${source.document}, ${location} — “${source.quote}”`;box.append(quote)}if(turn){
+ const ratings=document.createElement('div');
+ const key=session;
+ for(const [rating,title] of Object.entries({helpful:'Helpful',incorrect:'Incorrect',wrong_source:'Wrong source',incomplete:'Incomplete',slow:'Slow'})){
+  const button=document.createElement('button');
+  button.className='secondary small';
+  button.textContent=title;
+  button.onclick=async()=>{
+   for(const item of ratings.children)item.disabled=true;
+   try{
+    await post('/api/feedback',{session_id:key,turn_id:turn,rating});
+    ratings.textContent='Feedback recorded.';
+   }catch(error){
+    status(error.message,true);
+    for(const item of ratings.children)item.disabled=false;
+   }
+  };
+  ratings.append(button);
+ }
+ box.append(ratings);
+}
+log.append(box);log.scrollTop=log.scrollHeight}
+async function request(url,options){if($('token').value) options.headers={...options.headers,Authorization:'Bearer '+$('token').value};
+const response=await fetch(url,options),body=await response.json();if(!response.ok)throw Error(typeof body.detail==='string'?body.detail:'Please check the submitted fields.');return body}
+function busy(value){
+ $('upload').disabled=value;
+ $('send').disabled=value||!session;
+ $('clear').disabled=value;
+ $('pdfs').disabled=value;
+ $('token').disabled=value;
+}
+$('upload').onclick=async()=>{
+ const files=Array.from($('pdfs').files);
+ if(!files.length)return status('Choose at least one file.',true);
+ if(files.length>5||files.some(file=>file.size>10*1024*1024))return status('Choose up to five files of at most 10 MiB each.',true);
+ busy(true);
+ status('Indexing sources and analyzing visual content…');
+ try{
+  const data=new FormData();
+  for(const file of files)data.append('files',file);
+  const result=await request('/api/documents',{method:'POST',body:data});
+  const old=session;
+  session=result.session_id;
+  log.replaceChildren();
+  status(`${files.length} source(s) ready. ${result.chunks} indexed excerpt(s).`);
+  if(old)await request('/api/sessions/'+old,{method:'DELETE'});
+ }catch(error){status(error.message,true)}
+ finally{busy(false)}
+};
+function post(url,data){
+ return request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+}
+$('ask').onsubmit=async event=>{
+ event.preventDefault();
+ const question=$('question').value.trim();
+ if(!question||!session||$('send').disabled)return;
+ busy(true);
+ message('You',question);
+ $('question').value='';
+ const data={session_id:session,question,request_id:crypto.randomUUID()};
+ try{
+  let answer;
+  try{answer=await post('/api/chat',data)}
+  catch(error){if(!(error instanceof TypeError))throw error;answer=await post('/api/chat',data)}
+  message(answer.abstained?'No supported answer':'Grounded answer',answer.answer,answer.sources,answer.turn_id);
+ }catch(error){message('Request error',error.message)}
+ finally{busy(false)}
+};
+$('clear').onclick=async()=>{
+ busy(true);
+ try{
+  if(session)await request('/api/sessions/'+session,{method:'DELETE'});
+  session=null;
+  log.replaceChildren();
+  $('pdfs').value='';
+  $('question').value='';
+  status('Session cleared. Upload files to start again.');
+ }catch(error){status(error.message,true)}
+ finally{busy(false)}
+};
 </script></body></html>

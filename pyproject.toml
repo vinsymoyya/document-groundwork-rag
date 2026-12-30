@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "document-groundwork-rag"
+version = "0.2.0"
+description = "Evidence-checked retrieval for PDFs, images and sampled video frames"
+requires-python = ">=3.11"
+dependencies = ["pypdf>=6.21.4,<7", "requests>=2.34.2,<3", "av>=16,<20", "Pillow>=12,<14"]
+
+[tool.setuptools]
+packages = ["groundwork"]
+
+[tool.ruff]
+line-length = 110

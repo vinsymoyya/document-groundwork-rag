@@ -1,0 +1,320 @@
+{
+  "config": {
+    "revision": "c103204b9ce28d6bbad859304bf30de72b8ed8fe",
+    "per_class_per_split": 10,
+    "model": "gemma4:e2b",
+    "protocol": "ollama",
+    "rubric_sha256": "71788c9bddafb96b4191accb911f4f8107dd58581a62ebb3be3a7000f7500994",
+    "archive_sha256": "7bf200e5c3e7c6619bc5d1bf0305faeb55a8339a02ef28599248b638be1f67f2"
+  },
+  "rows": [
+    {
+      "id": "16580",
+      "source_id": "12255",
+      "split": "train",
+      "prediction": false,
+      "human": false
+    },
+    {
+      "id": "16077",
+      "source_id": "12170",
+      "split": "train",
+      "prediction": false,
+      "human": false
+    },
+    {
+      "id": "12025",
+      "source_id": "14320",
+      "split": "train",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "13821",
+      "source_id": "15223",
+      "split": "train",
+      "prediction": false,
+      "human": false
+    },
+    {
+      "id": "13954",
+      "source_id": "15245",
+      "split": "train",
+      "prediction": false,
+      "human": false
+    },
+    {
+      "id": "11898",
+      "source_id": "14299",
+      "split": "train",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "16262",
+      "source_id": "12202",
+      "split": "train",
+      "prediction": false,
+      "human": false
+    },
+    {
+      "id": "13676",
+      "source_id": "15199",
+      "split": "train",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "13086",
+      "source_id": "15100",
+      "split": "train",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "17636",
+      "source_id": "12435",
+      "split": "train",
+      "prediction": false,
+      "human": false
+    },
+    {
+      "id": "15133",
+      "source_id": "15443",
+      "split": "train",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "12818",
+      "source_id": "14454",
+      "split": "train",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "16999",
+      "source_id": "12325",
+      "split": "train",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "16161",
+      "source_id": "12184",
+      "split": "train",
+      "prediction": false,
+      "human": true
+    },
+    {
+      "id": "16678",
+      "source_id": "12271",
+      "split": "train",
+      "prediction": false,
+      "human": true
+    },
+    {
+      "id": "15941",
+      "source_id": "15578",
+      "split": "train",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "17743",
+      "source_id": "12453",
+      "split": "train",
+      "prediction": false,
+      "human": true
+    },
+    {
+      "id": "12925",
+      "source_id": "14472",
+      "split": "train",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "12036",
+      "source_id": "14322",
+      "split": "train",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "16692",
+      "source_id": "12274",
+      "split": "train",
+      "prediction": false,
+      "human": true
+    },
+    {
+      "id": "14763",
+      "source_id": "15381",
+      "split": "test",
+      "prediction": false,
+      "human": false
+    },
+    {
+      "id": "14293",
+      "source_id": "15302",
+      "split": "test",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "15927",
+      "source_id": "15576",
+      "split": "test",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "14806",
+      "source_id": "15388",
+      "split": "test",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "14396",
+      "source_id": "15320",
+      "split": "test",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "12260",
+      "source_id": "14360",
+      "split": "test",
+      "prediction": false,
+      "human": false
+    },
+    {
+      "id": "16469",
+      "source_id": "12236",
+      "split": "test",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "14323",
+      "source_id": "15308",
+      "split": "test",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "15716",
+      "source_id": "15540",
+      "split": "test",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "13442",
+      "source_id": "15160",
+      "split": "test",
+      "prediction": true,
+      "human": false
+    },
+    {
+      "id": "13742",
+      "source_id": "15210",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "15684",
+      "source_id": "15535",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "12299",
+      "source_id": "14366",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "16147",
+      "source_id": "12182",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "13135",
+      "source_id": "15108",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "16848",
+      "source_id": "12300",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "12912",
+      "source_id": "14470",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "16666",
+      "source_id": "12269",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "16116",
+      "source_id": "12177",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    },
+    {
+      "id": "15733",
+      "source_id": "15543",
+      "split": "test",
+      "prediction": true,
+      "human": true
+    }
+  ],
+  "train_rates": [
+    0.4166666666666667,
+    0.5833333333333334
+  ],
+  "holdout": {
+    "total": 20,
+    "labeled": 20,
+    "compared": 20,
+    "agreement": 0.6,
+    "kappa": 0.19999999999999996,
+    "tp": 10,
+    "tn": 2,
+    "fp": 8,
+    "fn": 0,
+    "disagreements": [
+      "14293",
+      "15927",
+      "14806",
+      "14396",
+      "16469",
+      "14323",
+      "15716",
+      "13442"
+    ],
+    "brier": 0.24027777777777778,
+    "balanced_constant_brier": 0.25,
+    "accepted_for_use": false
+  }
+}
