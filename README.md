@@ -6,6 +6,35 @@ The project includes a reusable Python package, a single-worker FastAPI referenc
 
 **Current decision is hold.** The baseline passed 9/14 fictional cases and the stricter candidate passed 2/14. The human-labeled external grounding audit showed eight false accepts out of ten unsupported answers. See the [run](results/local/summary.json) and [external judge audit](results/grounding.json) before choosing a model.
 
+## Try it in your browser
+
+[Open Groundwork](https://vinsymoyya.github.io/document-groundwork-rag/) and ask **How long are backups retained?** Open the match from `sample_operations.pdf` to check the 14-day policy on page 1. Both sample documents describe a fictional service.
+
+[![Browser walkthrough showing a backup retention question, its matching passage and the cited PDF page](docs/images/search.gif)](https://vinsymoyya.github.io/document-groundwork-rag/)
+
+<details>
+<summary>View still screenshots of the workspace and source page</summary>
+
+![The workspace with two sample PDFs loaded and suggested questions](docs/images/workspace.png)
+
+![The operations PDF open to the original backup retention paragraph](docs/images/source.png)
+
+</details>
+
+GitHub Pages searches PDF, Markdown and text files in the browser. For generated answers, image descriptions and video analysis, [connect your own Groundwork server](https://vinsymoyya.github.io/document-groundwork-rag/connection.html). Asking in API mode sends your selected files and question to that server.
+
+## How the Python pipeline works
+
+![PDF pages and visual observations enter retrieval. The model proposes an answer and quotes. Missing retrieval or a failed evidence check leads to abstention.](docs/images/pipeline.svg)
+
+The model sees ranked text excerpts with source IDs. Groundwork matches each returned quotation to its excerpt before showing the answer. A matching quotation can still be irrelevant, so check the original source.
+
+### From pixels to searchable evidence
+
+![The test image shows a green circle. The clip shows a red square at 0 ms and a blue circle at 500 ms, each paired with its recorded model description.](docs/images/observations.gif)
+
+These are the actual [test fixtures](fixtures.py) and [recorded observations](results/local/run.json), shown at a slower pace. The vision model described both frames correctly. The answer model still returned malformed output on the question about the second frame. [See the failure analysis](ASSURANCE.md#paired-local-run).
+
 ## Use in another model pipeline
 
 Install from this checkout with Python 3.11+ using `python -m pip install .`. This installs the **groundwork** library independently of the web app.
