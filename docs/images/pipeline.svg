@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 422" width="1120" height="422" role="img" aria-labelledby="title desc">
+<title id="title">How Groundwork checks an answer</title>
+<desc id="desc">Extract PDF pages and vision descriptions, rank excerpts for a question, generate an answer and check its quotes. Show evidence on success and abstain on missing evidence or a mismatch.</desc>
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#4f7d70"/></marker>
+ <style>text{font-family:'Segoe UI',Arial,sans-serif;fill:#143e35} .tag{font-size:14px;letter-spacing:2px;font-weight:700;fill:#396857}.name{font-size:21px;font-weight:600} .sub{font-size:17px;fill:#446057}.path{stroke:#4f7d70;stroke-width:2.4;fill:none;marker-end:url(#arrow)} .icon{stroke:#185747;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none}</style>
+</defs>
+<rect width="1120" height="422" rx="22" fill="#f2f6f0"/>
+<text class="tag" x="38" y="40">GROUNDWORK  /  PYTHON PIPELINE</text>
+<path class="path" d="M259 154H309M521 154H571M784 154H834M951 243V279H821V311M951 279H1016V311"/>
+<path class="path" stroke-dasharray="5 6" d="M416 243V351H716"/>
+<rect x="36" y="68" width="223" height="176" rx="15" fill="#fff" stroke="#bdcec4"/>
+<rect x="311" y="68" width="210" height="176" rx="15" fill="#fff" stroke="#bdcec4"/>
+<rect x="573" y="68" width="211" height="176" rx="15" fill="#fff" stroke="#bdcec4"/>
+<rect x="836" y="68" width="248" height="176" rx="15" fill="#e0eee1" stroke="#91b49e"/>
+<g class="icon"><path d="M58 88h22l8 8v28H58ZM80 88v10h8M65 106h16M65 113h13"/><rect x="99" y="95" width="36" height="28" rx="3"/><path d="m100 120 12-12 8 8 6-5 8 9"/><circle cx="125" cy="103" r="2" fill="#f2c364"/>
+<circle cx="350" cy="104" r="15" fill="#e0eee1"/><path d="m361 115 11 11M342 101h15m-15 7h10"/>
+<path d="M597 90h40v28h-23l-11 9v-9h-6Z"/><path d="M605 100h24m-24 8h16"/>
+<path d="m860 93 18-6 18 6v14q-1 11-18 20-17-9-18-20Z" fill="#fff"/><path d="m870 105 6 6 11-12"/>
+</g>
+<text class="name" x="58" y="162">Index sources</text><text class="sub" x="58" y="194">PDF pages and visual</text><text class="sub" x="58" y="218">observations</text>
+<text class="name" x="333" y="162">Retrieve</text><text class="sub" x="333" y="194">Rank excerpts for</text><text class="sub" x="333" y="218">the question</text>
+<text class="name" x="596" y="162">Generate</text><text class="sub" x="596" y="194">Ask the LLM for</text><text class="sub" x="596" y="218">an answer and quotes</text>
+<text class="name" x="859" y="162">Check evidence</text><text class="sub" x="859" y="194">Match source IDs and</text><text class="sub" x="859" y="218">quotes to excerpts</text>
+<text class="sub" x="450" y="337">No relevant passages</text>
+<text class="sub" x="708" y="285">Mismatch</text><text class="sub" x="1026" y="285">Match</text>
+<rect x="720" y="316" width="180" height="70" rx="12" fill="#ffe5ad"/><text class="name" x="810" y="358" text-anchor="middle">Abstain</text>
+<rect x="916" y="316" width="168" height="70" rx="12" fill="#135548"/><text x="1000" y="345" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:19px">Answer with</text><text x="1000" y="369" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:19px">citations</text>
+</svg>
