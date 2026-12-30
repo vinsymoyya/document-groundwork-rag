@@ -33,7 +33,31 @@ quote.textContent=`[${source.id}] ${source.document}, ${location} — “${sourc
 log.append(box);log.scrollTop=log.scrollHeight}
 async function request(url,options){if($('token').value) options.headers={...options.headers,Authorization:'Bearer '+$('token').value};
 const response=await fetch(url,options),body=await response.json();if(!response.ok)throw Error(typeof body.detail==='string'?body.detail:'Please check the submitted fields.');return body}
-$('upload').onclick=async()=>{const files=$('pdfs').files;if(!files.length)return status('Choose at least one file.',true);$('upload').disabled=true;status('Indexing sources and analyzing visual content…');try{const data=new FormData();for(const file of files)data.append('files',file);const result=await request('/api/documents',{method:'POST',body:data});if(session)await request('/api/sessions/'+session,{method:'DELETE'});session=result.session_id;log.replaceChildren();$('send').disabled=false;status(`${files.length} source(s) ready. ${result.chunks} indexed excerpt(s).`)}catch(error){status(error.message,true)}finally{$('upload').disabled=false}};
+function busy(value){
+ $('upload').disabled=value;
+ $('send').disabled=value||!session;
+ $('clear').disabled=value;
+ $('pdfs').disabled=value;
+ $('token').disabled=value;
+}
+$('upload').onclick=async()=>{
+ const files=Array.from($('pdfs').files);
+ if(!files.length)return status('Choose at least one file.',true);
+ if(files.length>5||files.some(file=>file.size>10*1024*1024))return status('Choose up to five files of at most 10 MiB each.',true);
+ busy(true);
+ status('Indexing sources and analyzing visual content…');
+ try{
+  const data=new FormData();
+  for(const file of files)data.append('files',file);
+  const result=await request('/api/documents',{method:'POST',body:data});
+  const old=session;
+  session=result.session_id;
+  log.replaceChildren();
+  status(`${files.length} source(s) ready. ${result.chunks} indexed excerpt(s).`);
+  if(old)await request('/api/sessions/'+old,{method:'DELETE'});
+ }catch(error){status(error.message,true)}
+ finally{busy(false)}
+};
 function post(url,data){
  return request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
 }
@@ -41,9 +65,7 @@ $('ask').onsubmit=async event=>{
  event.preventDefault();
  const question=$('question').value.trim();
  if(!question||!session||$('send').disabled)return;
- $('send').disabled=true;
- $('upload').disabled=true;
- $('clear').disabled=true;
+ busy(true);
  message('You',question);
  $('question').value='';
  const data={session_id:session,question,request_id:crypto.randomUUID()};
@@ -53,7 +75,18 @@ $('ask').onsubmit=async event=>{
   catch(error){if(!(error instanceof TypeError))throw error;answer=await post('/api/chat',data)}
   message(answer.abstained?'No supported answer':'Grounded answer',answer.answer,answer.sources,answer.turn_id);
  }catch(error){message('Request error',error.message)}
- finally{$('send').disabled=!session;$('upload').disabled=false;$('clear').disabled=false}
+ finally{busy(false)}
 };
-$('clear').onclick=async()=>{if(session)await request('/api/sessions/'+session,{method:'DELETE'});session=null;log.replaceChildren();$('send').disabled=true;$('pdfs').value='';status('Session cleared. Upload files to start again.')};
+$('clear').onclick=async()=>{
+ busy(true);
+ try{
+  if(session)await request('/api/sessions/'+session,{method:'DELETE'});
+  session=null;
+  log.replaceChildren();
+  $('pdfs').value='';
+  $('question').value='';
+  status('Session cleared. Upload files to start again.');
+ }catch(error){status(error.message,true)}
+ finally{busy(false)}
+};
 </script></body></html>

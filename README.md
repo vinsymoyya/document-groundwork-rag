@@ -1,74 +1,82 @@
 # Document Groundwork
 
-A local multi-document PDF assistant: upload several documents, ask questions, and inspect the original page and quotation behind an answer. Follow-up questions retain the conversation topic. Missing evidence produces an explicit abstention.
+Ask questions across text PDFs, images and short MP4 clips. Each accepted answer includes a matched excerpt with a page or a generated visual observation with its source and frame time. Review the original file before acting on an answer.
 
-Built for the Humanli.ai multi-document RAG assignment. The implementation, sample PDFs and recorded evaluation are included; no private documents or credentials are required.
+The project includes a reusable Python package, a single-worker FastAPI reference app, and an offline evaluation harness. The original PDF assignment and its [historical smoke run](evaluation.json) remain available. [Release criteria and failure analysis](ASSURANCE.md) describe what still needs validation.
 
-![Browser demonstration with a grounded answer and a contextual follow-up](demo.png)
+**Current decision is hold.** The baseline passed 9/14 fictional cases and the stricter candidate passed 2/14. The human-labeled external grounding audit showed eight false accepts out of ten unsupported answers. See the [run](results/local/summary.json) and [external judge audit](results/grounding.json) before choosing a model.
 
-## Run
+## Use in another model pipeline
 
-Requires Python 3.11+ and [Ollama](https://ollama.com/). The default local model is `qwen2.5-coder:7b` (about 4.7 GB to download if it is not installed).
+Install from this checkout with Python 3.11+ using `python -m pip install .`. This installs the **groundwork** library independently of the web app.
+
+```python
+from pathlib import Path
+from groundwork import Provider, RagSession, ingest
+
+vision = Provider("gemma4:e2b")
+answer = Provider("qwen2.5-coder:7b")
+paths = [Path("sample_api.pdf"), Path("sample_operations.pdf")]
+# Append local .png, .jpg, .webp or .mp4 paths to mix sources.
+chunks = [c for path in paths for c in ingest(path.name, path.read_bytes(), vision)]
+session = RagSession(chunks, variant="A")
+print(session.ask("How many requests per minute does Saffron allow?", answer))
+```
+
+For a chat-completions-compatible endpoint use `Provider(model, "https://your-host.example/v1", "compatible", key)`. The built-in client sends JSON mode, temperature zero and a token limit. Models with different APIs can use a plain Python function. No provider SDK is required.
+
+* `answer(messages)` takes a list of role/content dictionaries and returns an object or JSON string such as `{"answer":"240 per minute [S1]","evidence":[{"id":"S1","quote":"240 requests per minute"}]}`. For insufficient evidence return `{"answer":"","evidence":[]}`.
+* `vision(messages, *, image)` receives JPEG bytes and returns `{"observation":"A green circle on white."}`. The answer model only sees text. A separate captioning model makes this usable with text-only LLMs.
+* `session.retrieve(question)` returns ranked (Chunk, score) pairs without generation. `session.ask` adds history and checks citations. Use one session per conversation, serialize calls, pass distinct filenames and treat returned text as untrusted.
+
+## Run the reference service
 
 ```sh
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-ollama pull qwen2.5-coder:7b
-python -m uvicorn app:app --host 127.0.0.1 --port 8765
+# Activate .venv first
+python -m pip install -r requirements-dev.txt
+# With Ollama running and the models installed
+export RAG_MODEL=qwen2.5-coder:7b
+export VISION_MODEL=gemma4:e2b
+python -m uvicorn app:app --host 127.0.0.1 --port 8765 --workers 1 --no-access-log
 ```
 
-Open <http://127.0.0.1:8765>. Upload `sample_api.pdf` and `sample_operations.pdf`, then try:
+Open <http://127.0.0.1:8765>. On PowerShell use `$env:VISION_MODEL='gemma4:e2b'` and analogous assignments. For PDFs alone omit the vision settings. The local answer defaults to `OLLAMA_MODEL` or `qwen2.5-coder:7b`. No models download automatically.
 
-1. What is the Saffron API request limit?
-2. How should I retry requests that exceed it?
-3. How long are Saffron backups retained?
-4. How often are those restore drills performed?
-5. What is the price of a premium subscription?
+| Setting | Behavior |
+| --- | --- |
+| `RAG_`, `VISION_`, `JUDGE_` | Independent roles. Append `MODEL`, `PROTOCOL` (ollama or compatible), `URL` (base URL) or `API_KEY` (compatible only). Ollama defaults to `OLLAMA_HOST` or loopback port 11434. |
+| `GROUNDWORK_TOKEN` | Optional shared bearer secret for /api routes. Enter in the browser or use an Authorization header. Leave unset only for trusted local testing. |
+| `GROUNDWORK_DB` | SQLite metrics path, default groundwork.sqlite3. Keep outside source control and any synchronized folder for sensitive deployments. |
+| `GROUNDWORK_EXPERIMENT`, `GROUNDWORK_B_PERCENT` | Experiment ID and percentage of new sessions assigned to B. Defaults are citation-v1 and 0. Set a new ID for changed models, prompts or allocation. |
 
-Ollama must be running. Configure `OLLAMA_HOST` or `OLLAMA_MODEL` in the server environment to use another installed local model. No OpenAI key or paid API is used. Model licenses and hardware requirements remain the responsibility of the person running the model.
+Only configure providers approved for the data. Visual models receive resized images or frames. Answer models receive questions, recent history, filenames and retrieved snippets. The judge runs separately on evaluation rows. Hosted endpoints may retain data and charge for retries.
 
-## Approach
+### API and limits
 
-PDF extraction preserves the filename and one-based page number. Each page is split into overlapping text chunks. A small TF-IDF cosine retriever selects up to five relevant chunks; it is intentionally transparent and runs without an embedding-model download. Short follow-ups combine the current question with the preceding user topic.
+1. POST multipart files as repeated `files` to `/api/documents`. Each successful upload creates a fresh session. Keep the session ID secret.
+2. POST JSON `{"session_id":"…","request_id":"turn-001","question":"What is the API request limit?"}` to `/api/chat`. Reuse the same ID and question for retries. A changed question under that ID returns 409. Omitting the ID creates a unique request.
+3. POST `{"session_id":"…","turn_id":"…","rating":"wrong_source"}` to `/api/feedback`. One rating per turn. Other choices are helpful, incorrect, incomplete and slow.
+4. DELETE `/api/sessions/{session_id}` to remove access. See `/docs` for interactive schemas.
 
-The local LLM receives the retrieved excerpts, bounded conversation history and the current question. It is instructed to treat document text as untrusted data and return structured evidence. The server checks every cited source ID and quotation against the extracted source chunk. Missing retrieval, malformed output or unverifiable evidence results in an abstention. Model/network outages return a clear error rather than an invented answer.
+Up to five distinct files at 10 MiB each, fixed Content-Length required. PDFs allow 150 pages and 200,000 characters each. Scans need OCR first. Still PNG/JPEG/WebP up to 16 MP. MP4 accepts one video stream, up to 900 frames, 30 seconds and 2.1 MP per frame. The decoder examines candidates at least 250 ms apart, prioritizes scene changes and retains up to six observations including first and last sampled frames. Times are relative to the first decoded frame. Audio and unsampled events are outside coverage.
 
-The browser displays filenames, page numbers and exact quotations separately from the generated answer. UI text is inserted as text rather than HTML. A clear-session action removes the server-side session.
-
-## Validation
+### Validation
 
 ```sh
-python -m pip install -r requirements-dev.txt
-python -m unittest -v
-python evaluate.py
+python -m unittest discover -v
+export JUDGE_MODEL=gemma4:e2b
+python benchmark.py tmp/trial --run
+python benchmark.py tmp/trial --resume
+python benchmark.py tmp/trial --labels tmp/reviewed.json
 ```
 
-The regression suite covers PDF errors, scanned pages without text, missing evidence, invented citations and quotes, follow-up context, session isolation and clearing, duplicate filenames, and model outages. Unit/API tests use a scripted model only at the language-model boundary. `evaluate.py` separately exercises the real installed local LLM.
+Unit tests use scripted model boundaries and real file parsing. The last three commands illustrate an actual model run, restart and independent human-label audit. Supply a completed review file for the last command. See [the evaluation protocol](ASSURANCE.md). `evaluate.py` still runs the original five-question PDF smoke test and overwrites evaluation.json.
 
-`evaluation.json` records a real run with `qwen2.5-coder:7b`: all five smoke checks passed across two original, fictional PDF documents. The checks look for the expected fact, source document and unknown-answer behavior. They are a small reproducibility check, **not** a general accuracy, safety or hallucination benchmark. The first model call can take longer because of loading; generation speed depends on hardware.
+## Deployment boundary
 
-## Data and limits
+Use trusted inputs locally. Sessions, conversation history and successful request replays live in one worker. They expire after 30 idle minutes on subsequent access or upload, or immediately on restart. Limits are 100 sessions, 100 completed turns per session and four concurrent inference/index operations. Upload parsing may spool to the OS temporary directory. Clearing does not cancel in-flight calls or erase aggregate telemetry.
 
-- Both sample PDFs are original fictional documents generated by `generate_samples.py`. They contain no real business or personal data. Regenerating them requires the development dependencies.
-- Text-only PDFs: up to five files, 10 MB and 150 pages per file, with at most 200,000 extracted characters per document. OCR is not implemented.
-- Documents and conversation history are held in memory; sessions expire after 30 idle minutes. Sessions are not durable across restarts.
-- The local demo has a cap of 100 active sessions. Run one server worker because the session registry is in process memory.
-- Retrieval is lexical and may miss paraphrases or semantically related passages. Tables, diagrams and complex PDF layouts can lose structure during extraction.
-- An exact supporting quote does not prove that every sentence in the generated answer follows from it. Review the displayed sources. The prompt is a mitigation for document instructions, not a proof against all prompt-injection attacks.
-- This is a localhost demonstration. A public deployment needs authentication, request-size/rate limits at the edge, stronger PDF isolation, appropriate storage controls and a reviewed operational design. Uploaded content is sent to the configured Ollama service, so use only a service you trust.
+Before public use isolate native media and PDF parsing with CPU, memory, disk, time and network limits. Terminate TLS, authenticate individual users, enforce tenant ownership, rate and body limits at ingress, redact URLs from logs, govern provider retention and store shared session/replay state transactionally for multiple workers. A shared token alone does not provide tenant isolation. Run representative load and safety evaluations before enabling traffic.
 
-## Files
-
-`rag.py` owns PDF extraction, retrieval, memory, evidence validation and the Ollama adapter. `app.py` exposes upload/chat/session APIs. `ui.html` is the browser interface. `test_rag.py` and `test_api.py` exercise the core and API contracts. `evaluate.py` runs the small real-model evaluation.
-
-## References
-
-- [Ollama chat API](https://docs.ollama.com/api/chat)
-- [FastAPI file uploads](https://fastapi.tiangolo.com/tutorial/request-files/)
-- [pypdf documentation](https://pypdf.readthedocs.io/)
-
-## License
-
-MIT. See `LICENSE`. Model software and model weights have their own licenses.
+MIT. See [LICENSE](LICENSE). Review model licenses separately.

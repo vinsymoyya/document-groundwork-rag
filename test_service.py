@@ -113,3 +113,17 @@ class ServiceTests(unittest.TestCase):
             Mock(return_value={"answer": "Blue [S1]", "evidence": [{"id": "S1", "quote": "blue circle"}]}),
         )
         self.assertEqual(answer["sources"][0]["timestamp_ms"], 500)
+
+    def test_session_interval_counts_exposures_once(self):
+        from groundwork.monitor import compare_sessions
+
+        for i in range(4):
+            self.db.record(str(i), "a" if i < 2 else "b", "pilot", "A" if i < 2 else "B", "answered", 40)
+        self.db.rate("2", "b", "helpful")
+        report = self.db.report("pilot")
+        self.assertEqual(report["A"]["sessions"], 1)
+        self.assertEqual(report["B"]["rated_sessions"], 1)
+        comparison = compare_sessions(report)
+        self.assertEqual(comparison["delta"], 1)
+        self.assertLess(comparison["newcombe_95"][0], 0)
+        self.assertIsNone(compare_sessions({}))

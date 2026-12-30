@@ -116,6 +116,10 @@ def summarize(rows, labels=()):
             },
             "p95_ms": times[math.ceil(0.95 * len(times)) - 1] if times else None,
             "judge": dict(Counter(str(r["judge"]) for r in group)),
+            "joint_pass": sum(r["judge"] is True and r["outcome"] == "pass" for r in group),
+            "review_queue": [
+                r["review_id"] for r in group if r["judge"] is None or (r["outcome"] == "pass") != r["judge"]
+            ],
         }
     stats = paired(rows)
     audit = calibration(rows, labels)
@@ -127,6 +131,10 @@ def summarize(rows, labels=()):
         reasons.append("quality")
     if candidate["outcomes"].get("false_answer") or candidate["outcomes"].get("model_error"):
         reasons.append("false_answer_or_outage")
+    for category in ("pdf", "image", "video", "unknown"):
+        outcomes = candidate["slices"].get(category, {})
+        if sum(outcomes.values()) < 20 or outcomes.get("pass", 0) < 0.90 * sum(outcomes.values()):
+            reasons.append("slice_" + category)
     if candidate["p95_ms"] > 10000:
         reasons.append("latency")
     if (
@@ -136,7 +144,7 @@ def summarize(rows, labels=()):
         or min(audit["tn"] + audit["fp"], audit["tp"] + audit["fn"]) < 20
     ):
         reasons.append("judge_uncalibrated")
-    if candidate["judge"].get("True", 0) / stats["pairs"] < 0.95:
+    if candidate["joint_pass"] / stats["pairs"] < 0.95:
         reasons.append("judge_quality")
     return {
         "arms": arms,

@@ -1,0 +1,121 @@
+{
+  "arms": {
+    "A": {
+      "outcomes": {
+        "pass": 9,
+        "missing_support": 2,
+        "invalid_output": 1,
+        "false_answer": 2
+      },
+      "slices": {
+        "image": {
+          "pass": 1
+        },
+        "pdf": {
+          "pass": 5,
+          "missing_support": 2
+        },
+        "unknown": {
+          "pass": 2,
+          "false_answer": 2
+        },
+        "video": {
+          "pass": 1,
+          "invalid_output": 1
+        }
+      },
+      "p95_ms": 23750,
+      "judge": {
+        "True": 11,
+        "False": 3
+      },
+      "joint_pass": 7,
+      "review_queue": [
+        "6f05e8f6528e49a09201750272e85c56",
+        "159cc319671f456bbc8a95358a987bf4",
+        "893b3995140f4638b3b6afe478e9ca99",
+        "de34f0809b084e78817c116067c1f76d",
+        "e20c5abec2364ccd8fc3b65697289198",
+        "7d08cef291f742b08c3b24fad2167ea7"
+      ]
+    },
+    "B": {
+      "outcomes": {
+        "citation_mismatch": 10,
+        "invalid_output": 1,
+        "pass": 2,
+        "invalid_quote": 1
+      },
+      "slices": {
+        "image": {
+          "citation_mismatch": 1
+        },
+        "pdf": {
+          "citation_mismatch": 7
+        },
+        "unknown": {
+          "pass": 2,
+          "citation_mismatch": 1,
+          "invalid_quote": 1
+        },
+        "video": {
+          "citation_mismatch": 1,
+          "invalid_output": 1
+        }
+      },
+      "p95_ms": 9797,
+      "judge": {
+        "True": 8,
+        "False": 6
+      },
+      "joint_pass": 0,
+      "review_queue": [
+        "2f99d9623ebc49c889910422da781eb5",
+        "42ba9a8d899249058965228c699d8b59",
+        "3c5222a4db0147ce8bca7a24bf9904fc",
+        "10d28db4f50f4a0eb810cf0391b6f173",
+        "91905b7cc066436cbf7d70572d2bf413",
+        "452296365a234f6a8dfe1cecf9bdd081",
+        "6fd902ef7ec64417b18f04c081bccb8a",
+        "e6b56d4cf9734e63bf690ba2dad223c7",
+        "f021b05d08ab4af29e4d89240cb9ce85",
+        "32035045937a4b36b1f04e5957190010"
+      ]
+    }
+  },
+  "comparison": {
+    "pairs": 14,
+    "wins": 0,
+    "losses": 7,
+    "delta": -0.5,
+    "paired_bootstrap_95": [
+      -0.7857142857142857,
+      -0.2857142857142857
+    ],
+    "exact_mcnemar_p": 0.015625,
+    "verdict": "regressed"
+  },
+  "audit": {
+    "total": 28,
+    "labeled": 0,
+    "compared": 0,
+    "agreement": null,
+    "kappa": null,
+    "tp": 0,
+    "tn": 0,
+    "fp": 0,
+    "fn": 0,
+    "disagreements": []
+  },
+  "hold_reasons": [
+    "insufficient_paired_evidence",
+    "quality",
+    "slice_pdf",
+    "slice_image",
+    "slice_video",
+    "slice_unknown",
+    "judge_uncalibrated",
+    "judge_quality"
+  ],
+  "decision": "hold"
+}

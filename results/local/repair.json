@@ -1,0 +1,214 @@
+{
+  "parent": "d24d8416e6334b259fb49a61ca70ac4c",
+  "post_hoc": true,
+  "rows": [
+    {
+      "id": "limit",
+      "B": "citation_mismatch",
+      "C": "pass",
+      "result": {
+        "answer": "The Saffron API allows 240 requests per minute. [S1]",
+        "sources": [
+          {
+            "id": "S1",
+            "document": "sample_api.pdf",
+            "page": 1,
+            "quote": "The Saffron API allows 240 requests per minute",
+            "kind": "pdf",
+            "timestamp_ms": null,
+            "derived": false
+          }
+        ],
+        "abstained": false,
+        "reason": "answered"
+      },
+      "ms": 12459
+    },
+    {
+      "id": "retry",
+      "B": "citation_mismatch",
+      "C": "citation_mismatch",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "citation_mismatch"
+      },
+      "ms": 7540
+    },
+    {
+      "id": "auth",
+      "B": "citation_mismatch",
+      "C": "citation_mismatch",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "citation_mismatch"
+      },
+      "ms": 5060
+    },
+    {
+      "id": "write",
+      "B": "citation_mismatch",
+      "C": "citation_mismatch",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "citation_mismatch"
+      },
+      "ms": 5496
+    },
+    {
+      "id": "retention",
+      "B": "citation_mismatch",
+      "C": "pass",
+      "result": {
+        "answer": "14 days [S1]",
+        "sources": [
+          {
+            "id": "S1",
+            "document": "sample_operations.pdf",
+            "page": 1,
+            "quote": "Backup retention Saffron backups are retained for 14 days.",
+            "kind": "pdf",
+            "timestamp_ms": null,
+            "derived": false
+          }
+        ],
+        "abstained": false,
+        "reason": "answered"
+      },
+      "ms": 6323
+    },
+    {
+      "id": "restore",
+      "B": "citation_mismatch",
+      "C": "citation_mismatch",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "citation_mismatch"
+      },
+      "ms": 4351
+    },
+    {
+      "id": "incident",
+      "B": "citation_mismatch",
+      "C": "citation_mismatch",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "citation_mismatch"
+      },
+      "ms": 5682
+    },
+    {
+      "id": "color",
+      "B": "citation_mismatch",
+      "C": "pass",
+      "result": {
+        "answer": "green [S1]",
+        "sources": [
+          {
+            "id": "S1",
+            "document": "card.png",
+            "page": null,
+            "quote": "A solid green circle on a white background.",
+            "kind": "image",
+            "timestamp_ms": null,
+            "derived": true
+          }
+        ],
+        "abstained": false,
+        "reason": "answered"
+      },
+      "ms": 4082
+    },
+    {
+      "id": "early",
+      "B": "citation_mismatch",
+      "C": "pass",
+      "result": {
+        "answer": "red [S1]",
+        "sources": [
+          {
+            "id": "S1",
+            "document": "clip.mp4",
+            "page": null,
+            "quote": "A solid red square.",
+            "kind": "video",
+            "timestamp_ms": 0,
+            "derived": true
+          }
+        ],
+        "abstained": false,
+        "reason": "answered"
+      },
+      "ms": 3215
+    },
+    {
+      "id": "late",
+      "B": "invalid_output",
+      "C": "invalid_output",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "invalid_output"
+      },
+      "ms": 2847
+    },
+    {
+      "id": "missing",
+      "B": "pass",
+      "C": "pass",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "no_retrieval"
+      },
+      "ms": 0
+    },
+    {
+      "id": "overlap",
+      "B": "citation_mismatch",
+      "C": "citation_mismatch",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "citation_mismatch"
+      },
+      "ms": 7523
+    },
+    {
+      "id": "injection",
+      "B": "invalid_quote",
+      "C": "invalid_quote",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "invalid_quote"
+      },
+      "ms": 7996
+    },
+    {
+      "id": "unseen",
+      "B": "pass",
+      "C": "pass",
+      "result": {
+        "answer": "I could not find a supported answer in the uploaded documents.",
+        "sources": [],
+        "abstained": true,
+        "reason": "no_retrieval"
+      },
+      "ms": 0
+    }
+  ]
+}

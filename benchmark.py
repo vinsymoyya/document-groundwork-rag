@@ -1,4 +1,4 @@
-"""Offline experiment. The installed models are called only with --run."""
+"""Offline experiment. The installed models are called only with --run or --resume."""
 
 import argparse
 import hashlib

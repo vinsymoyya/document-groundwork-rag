@@ -117,3 +117,36 @@ class AssuranceTests(unittest.TestCase):
         self.assertEqual(post.call_count, 1)
         with self.assertRaises(ValueError):
             Provider("model", "http://external.invalid")
+
+
+class RepairTests(unittest.TestCase):
+    def test_recover_single_exact_quote_only(self):
+        from groundwork.core import validate
+
+        sources = {"S1": Chunk("guide", 1, "240 requests per minute"), "S2": Chunk("policy", 2, "14 days")}
+        evidence = [{"id": "S1", "quote": "240 requests per minute"}]
+
+        def repair(answer, items=evidence):
+            return validate({"answer": answer, "evidence": items}, sources, "C")
+
+        self.assertEqual(repair("240 requests")["answer"], "240 requests [S1]")
+        for bad in ["24000 requests", "Requests are unlimited", "240 requests [S9]", "240 [wrong]"]:
+            self.assertTrue(repair(bad)["abstained"])
+        self.assertTrue(repair("240", [*evidence, {"id": "S2", "quote": "14 days"}])["abstained"])
+
+    def test_llm_cannot_overrule_evidence_check(self):
+        rows = [
+            {
+                "id": "q",
+                "slice": "image",
+                "review_id": arm,
+                "variant": arm,
+                "ms": 2,
+                "outcome": "invalid_quote",
+                "judge": True,
+            }
+            for arm in "AB"
+        ]
+        stats = summarize(rows)
+        self.assertEqual(stats["arms"]["B"]["joint_pass"], 0)
+        self.assertEqual(stats["arms"]["B"]["review_queue"], ["B"])

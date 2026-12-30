@@ -75,3 +75,40 @@ class Monitor:
     def purge(self, before):
         with closing(sqlite3.connect(self.path)) as db, db:
             return db.execute("DELETE FROM events WHERE created<?", (before,)).rowcount
+
+
+def wilson(rate, n):
+    z = 1.95996398454
+    denominator = 1 + z * z / n
+    center = (rate + z * z / (2 * n)) / denominator
+    margin = z * math.sqrt((rate * (1 - rate) + z * z / (4 * n)) / n) / denominator
+    return max(0, center - margin), min(1, center + margin)
+
+
+def compare_sessions(report):
+    """Newcombe interval for independent exposed sessions. Never promote automatically."""
+    if not all(k in report for k in "AB"):
+        return None
+    a, b = (report[k]["helpful_per_exposed"] for k in "AB")
+    la, ua = wilson(a, report["A"]["sessions"])
+    lb, ub = wilson(b, report["B"]["sessions"])
+    return {
+        "delta": b - a,
+        "newcombe_95": [b - a - math.hypot(b - lb, ua - a), b - a + math.hypot(ub - b, a - la)],
+    }
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("db", type=Path)
+    parser.add_argument("experiment")
+    parser.add_argument("--since", type=int, default=0)
+    args = parser.parse_args()
+    if not args.db.is_file():
+        parser.error("Unknown telemetry database")
+    report = Monitor(args.db).report(args.experiment, args.since)
+    print(json.dumps({"arms": report, "session_comparison": compare_sessions(report)}, indent=2))

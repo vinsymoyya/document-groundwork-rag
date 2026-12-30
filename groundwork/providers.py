@@ -25,6 +25,8 @@ class Provider:
         if self.protocol not in ("ollama", "compatible") or not self.model:
             raise ValueError("Set a model and supported protocol.")
         parsed = urlparse(self.url)
+        if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+            raise ValueError("Supply a base URL without credentials, query or fragment.")
         if parsed.scheme != "https" and not (
             parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
         ):
@@ -37,7 +39,13 @@ class Provider:
         if local:
             path = "/api/chat"
             body.update(
-                format="json", think=False, options={"temperature": 0, "num_predict": 384, "num_ctx": 8192}
+                format="json",
+                think=False,
+                options={
+                    "temperature": 0,
+                    "num_predict": 384,
+                    "num_ctx": 4096 if image is not None else 8192,
+                },
             )
         else:
             path = "/chat/completions"
@@ -59,7 +67,7 @@ class Provider:
                     self.url.rstrip("/") + path,
                     json=body,
                     headers=headers,
-                    timeout=(5, 120),
+                    timeout=(5, 180 if image is not None else 120),
                     allow_redirects=False,
                 )
                 if response.status_code in {429, 502, 503, 504} and attempt < 2:

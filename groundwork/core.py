@@ -76,7 +76,7 @@ def extract_pdf(name: str, content: bytes) -> list[Chunk]:
 
 class RagSession:
     def __init__(self, chunks: list[Chunk], variant="A"):
-        if variant not in ("A", "B"):
+        if variant not in ("A", "B", "C"):
             raise ValueError("Unknown variant")
         self.variant = variant
         if not chunks:
@@ -134,7 +134,7 @@ class RagSession:
                 }
                 for key, c in sources.items()
             ]
-            system = BASE_PROMPT + (STRICT_PROMPT if self.variant == "B" else "")
+            system = BASE_PROMPT + (STRICT_PROMPT if self.variant in ("B", "C") else "")
             messages = [
                 {"role": "system", "content": system},
                 *self.history[-6:],
@@ -219,9 +219,18 @@ def validate(response, sources, variant):
         )
     ids = {v["id"] for v in verified}
     cited = set(re.findall(r"\[(S\d+)\]", answer))
-    if cited - ids or (variant == "B" and cited != ids):
+    # Only reconstruct a missing marker for one unambiguous, verbatim extract.
+    # Never alter conflicting markers, paraphrases, or multi-source replies.
+    if variant == "C" and not cited and len(ids) == 1 and not re.search(r"[\[\]]", answer):
+        extract = normalize(answer).rstrip(".!?")
+        if len(extract) >= 3 and any(
+            re.search(r"(?<!\w)" + re.escape(extract) + r"(?!\w)", normalize(v["quote"])) for v in verified
+        ):
+            cited = ids.copy()
+            answer = answer.strip() + " [" + next(iter(ids)) + "]"
+    if cited - ids or (variant in ("B", "C") and cited != ids):
         return reject("citation_mismatch")
-    if variant == "B":
+    if variant in ("B", "C"):
         body = re.sub(r"\[S\d+\]", "", answer)
         if not body.strip() or numbers(body) - numbers(" ".join(v["quote"] for v in verified)):
             return reject("unsupported_claim")
